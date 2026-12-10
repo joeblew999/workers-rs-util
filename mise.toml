@@ -46,7 +46,7 @@ run = "cargo build -p nu_plugin_cedar"
 [tasks."cf:fs:build"]
 description = "Build the cloudflare-shell-rpc Worker (wasm + custom shim). Set CF_BUILD_MODE=release for an optimised build (~30s, what cf:fs:deploy uses); default is dev (~5-10s incremental)."
 dir = "{{config_root}}/crates/cloudflare-shell-rpc/server"
-tools = { "cargo:worker-build" = "0.8" }
+tools = { "cargo:worker-build" = "latest" }
 run = '''
 #!/usr/bin/env nu
 let mode = ($env.CF_BUILD_MODE? | default "dev")
@@ -91,7 +91,7 @@ run = "wrangler dev --port 8789"
 [tasks."cf:fs:demo:rust:build"]
 description = "Build the cloudflare-shell-rpc Rust demo Worker (uses worker-build's default shim -- no env-injection workaround needed on the consumer side). CF_BUILD_MODE=release for prod, default is dev."
 dir = "{{config_root}}/crates/cloudflare-shell-rpc/demo-rust"
-tools = { "cargo:worker-build" = "0.8" }
+tools = { "cargo:worker-build" = "latest" }
 run = '''
 #!/usr/bin/env nu
 let mode = ($env.CF_BUILD_MODE? | default "dev")
@@ -162,13 +162,13 @@ let auth = ($env.SHELL_FS_TOKEN? | default "")
 [tasks."cf:fs:up"]
 description = "Bring up the FS-RPC server + JS demo + Rust demo via pitchfork. Each daemon has an HTTP readiness probe; this task returns only after all three answer. Open http://127.0.0.1:8789 for the JS demo banner, :8790 for Rust."
 dir = "{{config_root}}/crates/cloudflare-shell-rpc"
-tools = { "github:endevco/pitchfork" = "v2.10.0" }
+tools = { "github:endevco/pitchfork" = "latest" }
 run = "pitchfork start -l"
 
 [tasks."cf:fs:down"]
 description = "Stop all FS-RPC daemons started by cf:fs:up."
 dir = "{{config_root}}/crates/cloudflare-shell-rpc"
-tools = { "github:endevco/pitchfork" = "v2.10.0" }
+tools = { "github:endevco/pitchfork" = "latest" }
 run = '''
 #!/usr/bin/env nu
 do -i { ^pitchfork stop cf-fs-demo-js }
@@ -179,13 +179,13 @@ do -i { ^pitchfork stop cf-fs-server }
 [tasks."cf:fs:status"]
 description = "Show pitchfork status for the FS-RPC daemons."
 dir = "{{config_root}}/crates/cloudflare-shell-rpc"
-tools = { "github:endevco/pitchfork" = "v2.10.0" }
+tools = { "github:endevco/pitchfork" = "latest" }
 run = "pitchfork list"
 
 [tasks."cf:fs:logs"]
 description = "Tail logs for a FS-RPC daemon. WHICH=server|demo-js|demo-rust (default: server)."
 dir = "{{config_root}}/crates/cloudflare-shell-rpc"
-tools = { "github:endevco/pitchfork" = "v2.10.0" }
+tools = { "github:endevco/pitchfork" = "latest" }
 run = '''
 #!/usr/bin/env nu
 let which = ($env.WHICH? | default "server")
@@ -195,7 +195,7 @@ let which = ($env.WHICH? | default "server")
 [tasks."cf:fs:smoke:all"]
 description = "Full end-to-end: bring up server + both demos via pitchfork, run cf:fs:smoke (JS) and cf:fs:smoke:rust, then bring everything down. Use to verify the whole subsystem in one command."
 dir = "{{config_root}}/crates/cloudflare-shell-rpc"
-tools = { "github:endevco/pitchfork" = "v2.10.0" }
+tools = { "github:endevco/pitchfork" = "latest" }
 run = '''
 #!/usr/bin/env nu
 ^mise run cf:fs:up
@@ -225,7 +225,7 @@ if $result.ok {
 [tasks."cf:fs:bench:local"]
 description = "Benchmark cloudflare-shell-rpc locally via both demos. Hits :8789 (JS) and :8790 (Rust) on a fixed path matrix and appends rows to results.nuon. Requires `mise run cf:fs:up` first. Override DURATION / CONNECTIONS / SEED_SIZE env."
 dir = "{{config_root}}"
-tools = { "cargo:oha" = "1.10" }
+tools = { "cargo:oha" = "latest" }
 run = '''
 #!/usr/bin/env nu
 let duration = ($env.DURATION? | default "10s")
@@ -237,7 +237,7 @@ let seed_size = ($env.SEED_SIZE? | default "1024")
 [tasks."cf:fs:bench:remote"]
 description = "Benchmark cloudflare-shell-rpc on deployed Workers. Override LIVE_BASE_{SERVER,JS,RUST} (defaults assume the gedw99.workers.dev subdomain). If the server has SHELL_FS_TOKEN set, export it locally so server-direct rows pass auth."
 dir = "{{config_root}}"
-tools = { "cargo:oha" = "1.10" }
+tools = { "cargo:oha" = "latest" }
 run = '''
 #!/usr/bin/env nu
 let url_server = ($env.LIVE_BASE_SERVER? | default "https://cloudflare-shell-rpc.gedw99.workers.dev")
@@ -258,13 +258,13 @@ run = "nu crates/cloudflare-shell-rpc/bench/report.nu --save"
 [tasks."cf:fs:bench:sizes"]
 description = "Measure deployed bundle sizes (raw + gzip-9) for server / demo-js / demo-rust via `wrangler deploy --dry-run`. Appends to sizes.nuon; run cf:fs:bench:report to render the size table into both REPORT.local.md and REPORT.remote.md. No Workers need to be running; this only touches the build pipeline."
 dir = "{{config_root}}"
-tools = { "npm:wrangler" = "latest", node = "latest", "cargo:worker-build" = "0.8" }
+tools = { "npm:wrangler" = "latest", node = "latest", "cargo:worker-build" = "latest" }
 run = "nu crates/cloudflare-shell-rpc/bench/sizes.nu --save"
 
 [tasks."cf:fs:bench:all"]
 description = "Full bench pipeline: bring up Workers via pitchfork, run cf:fs:bench:local, regenerate REPORT.md, tear down."
 dir = "{{config_root}}"
-tools = { "cargo:oha" = "1.10" }
+tools = { "cargo:oha" = "latest" }
 run = '''
 #!/usr/bin/env nu
 ^mise run cf:fs:up
