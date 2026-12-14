@@ -1,13 +1,23 @@
-# Per-repo fnox config for workers-rs-util. Secrets live in the macOS keychain
-# (service = "fnox"). The LEFT of each [secrets] entry is the env var the code
-# reads at runtime; `value` is the keychain item name -- repo-prefixed
-# (WORKERS_RS_UTIL_*) so it can't collide in the shared `fnox` service with
-# other repos. Populate items with the generate tasks (mise run *:secrets:*) or
-# `security add-generic-password -U -s fnox -a <ITEM> -w <value>`.
+# ── NodeWarden: written by `mise run vault:standardize` (nodewarden repo) ──
+# workers-rs-util's secrets live in NodeWarden, the joeblew999 vault; only their names are here.
+#   provider "shared"  = folder "Shared"  (secrets several projects use)
+# Add or change a value: mise run vault:set NAME   (in the nodewarden repo)
+# Commands that need them get them through fnox: fnox exec -- <command>
+# ──────────────────────────────────────────────────────────────────────────
+
+# The LEFT of each [secrets] entry is the env var the code reads at runtime;
+# `value` is the NodeWarden item name -- repo-prefixed (WORKERS_RS_UTIL_*) so it
+# can't collide with other repos' items.
 #
 # NOTE: the local FS-RPC smoke (cf:fs:smoke) runs no-auth against wrangler dev,
 # so none of these need to be populated just to build + smoke locally.
 
+
+[providers.shared]
+# Secrets several projects use: the "Shared" folder in NodeWarden.
+type    = "bitwarden"
+profile = "NodeWarden"
+folder  = "Shared"
 
 [secrets]
 # Cloudflare API token (shared global token on this machine; for a scoped
