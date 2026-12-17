@@ -69,7 +69,8 @@ mise run email:worker:check # wasm type-check
 ```
 
 Deploy tasks (`cf:fs:deploy:all`, `email:worker:deploy`) pull `CLOUDFLARE_API_TOKEN`
-and runtime secrets from `fnox` (keychain provider — see `fnox.toml`).
+and runtime secrets through `fnox` from NodeWarden, the joeblew999 vault (names
+in `fnox.toml`).
 
 ## Consuming the FS-RPC from another project
 

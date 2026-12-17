@@ -314,7 +314,9 @@ run = "cargo test -p nu_plugin_email"
 
 # ============================================================================
 # Worker build / dev / deploy / tail. All routed through `fnox exec` so
-# wrangler sees CLOUDFLARE_API_TOKEN and the Worker sees its runtime secrets.
+# wrangler sees CLOUDFLARE_API_TOKEN. Under dev, the local Worker also gets its
+# two secrets that way; the deployed Worker needs them set as Worker secrets.
+# CF_EMAIL_WEBHOOK_URL is a plain setting in crates/cf_email_worker/wrangler.toml.
 # ============================================================================
 
 [tasks."email:worker:check"]
@@ -324,18 +326,21 @@ run = "cargo check -p cf_email_worker --target wasm32-unknown-unknown"
 
 [tasks."email:worker:dev"]
 description = "Run cf_email_worker locally. Outbound writes to .eml files; simulate inbound with `curl -X POST localhost:8787/cdn-cgi/handler/email --data-binary @sample.eml`."
-run = "cd crates/cf_email_worker && fnox exec -- wrangler dev --local"
+tools = { "npm:wrangler" = "latest", node = "latest" }
+# CLOUDFLARE_INCLUDE_PROCESS_ENV makes wrangler dev hand the process env to the
+# Worker. It hands over ALL of it, so fnox adds only the Worker's two secrets.
+# Wrangler ignores the process env while a .dev.vars file sits beside
+# wrangler.toml, so keep none there.
+env = { CLOUDFLARE_INCLUDE_PROCESS_ENV = "true" }
+run = "cd crates/cf_email_worker && fnox exec --only CF_EMAIL_AUTH_TOKEN,CF_EMAIL_WEBHOOK_HMAC_KEY -- wrangler dev --local"
 
 [tasks."email:worker:deploy"]
-description = "Deploy cf_email_worker to Cloudflare. After first deploy, run email:worker:url-set with the printed URL."
+description = "Deploy cf_email_worker to Cloudflare. After the first deploy, store the printed URL for nu_plugin_email (CF_EMAIL_WORKER_URL): mise run vault:set WORKERS_RS_UTIL_EMAIL_WORKER_URL"
+tools = { "npm:wrangler" = "latest", node = "latest" }
 run = "cd crates/cf_email_worker && fnox exec -- wrangler deploy"
 
 [tasks."email:worker:tail"]
 description = "Tail logs from the deployed cf_email_worker"
+tools = { "npm:wrangler" = "latest", node = "latest" }
 run = "cd crates/cf_email_worker && fnox exec -- wrangler tail"
-
-# ============================================================================
-# Secrets generation + worker secret-put. Keychain item names are
-# repo-prefixed (HTTP_NU_EMAIL_*) -- see fnox.toml.
-# ============================================================================
 

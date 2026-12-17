@@ -220,8 +220,14 @@ async fn email(message: ForwardableEmailMessage, env: Env, _ctx: Context) -> Res
     // 1. Required config. Bail (silently logging) if either is missing --
     // returning Err would surface "Email cannot be processed" SMTP-side,
     // which we'd rather avoid for a config error on our side.
-    let webhook_url = match env.var("CF_EMAIL_WEBHOOK_URL") {
-        Ok(v) => v.to_string(),
+    let webhook_url = match env.var("CF_EMAIL_WEBHOOK_URL").map(|v| v.to_string()) {
+        Ok(v) if !v.is_empty() => v,
+        Ok(_) => {
+            console_error!(
+                "inbound: CF_EMAIL_WEBHOOK_URL is empty; set it in wrangler.toml [vars]"
+            );
+            return Ok(());
+        }
         Err(e) => {
             console_error!("inbound: CF_EMAIL_WEBHOOK_URL var missing: {e}");
             return Ok(());

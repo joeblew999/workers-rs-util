@@ -28,11 +28,11 @@ CLOUDFLARE_API_TOKEN = { provider = "shared", value = "CLOUDFLARE_API_TOKEN" }
 # wrangler as a secret by cf:fs:deploy:all.
 SHELL_FS_TOKEN = { provider = "shared", value = "WORKERS_RS_UTIL_SHELL_FS_TOKEN" }
 
-# cf_email_worker secrets.
+# cf_email_worker secrets. (CF_EMAIL_WEBHOOK_URL, where the Worker POSTs
+# inbound mail, is a plain setting: [vars] in crates/cf_email_worker/wrangler.toml.)
 CF_EMAIL_AUTH_TOKEN       = { provider = "shared", value = "WORKERS_RS_UTIL_EMAIL_AUTH_TOKEN" }
 CF_EMAIL_WEBHOOK_HMAC_KEY = { provider = "shared", value = "WORKERS_RS_UTIL_EMAIL_WEBHOOK_HMAC_KEY" }
 CF_EMAIL_WORKER_URL       = { provider = "shared", value = "WORKERS_RS_UTIL_EMAIL_WORKER_URL" }
-CF_EMAIL_WEBHOOK_URL      = { provider = "shared", value = "WORKERS_RS_UTIL_EMAIL_WEBHOOK_URL" }
 CF_EMAIL_SENDER_DOMAIN    = { provider = "shared", value = "WORKERS_RS_UTIL_EMAIL_SENDER_DOMAIN" }
 EMAIL_ADMIN_TOKEN         = { provider = "shared", value = "WORKERS_RS_UTIL_EMAIL_ADMIN_TOKEN" }
 TEST_RECIPIENT_EMAIL      = { provider = "shared", value = "WORKERS_RS_UTIL_EMAIL_TEST_RECIPIENT_EMAIL" }

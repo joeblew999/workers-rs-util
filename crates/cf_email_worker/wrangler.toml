@@ -10,6 +10,12 @@ command = "cargo install \"worker-build@^0.8\" && worker-build --release"
 [[send_email]]
 name = "EMAIL"
 
+# Where the inbound handler POSTs each signed message (http-nu's endpoint).
+# A plain setting, not a secret: set it here before deploying; while it is
+# empty the Worker logs and drops inbound mail. `wrangler deploy` ships it.
+[vars]
+CF_EMAIL_WEBHOOK_URL = ""
+
 # Inbound is NOT declared here -- per CF docs, the #[event(email)] handler
 # is wired via the dashboard (Email > Email Routing > Email Workers) or the
 # CF API. Deploy is a two-step: `wrangler deploy` ships the binary, then
