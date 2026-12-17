@@ -9,6 +9,7 @@ members = [
     "crates/cloudflare-shell-rpc/demo-rust",
     "crates/nu_plugin_cedar",
     "crates/nu_plugin_email",
+    "crates/nu_plugin_push",
     "crates/cf_email_worker",
 ]
 # Host-buildable crates only. The wasm32-unknown-unknown Workers
